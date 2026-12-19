@@ -468,3 +468,12 @@ create policy lot_images_admin_write on storage.objects for insert to authentica
 drop policy if exists lot_images_admin_delete on storage.objects;
 create policy lot_images_admin_delete on storage.objects for delete to authenticated
   using (bucket_id = 'lot-images' and public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Security hardening (from Supabase's security advisor)
+-- ---------------------------------------------------------------------
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.protect_profile_columns() from public, anon, authenticated;
+revoke execute on function public.sync_lot_tick() from public, anon, authenticated;
+alter function public.bid_increment(numeric) set search_path = public;
+alter function public.soft_close_minutes() set search_path = public;
