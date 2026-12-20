@@ -5,6 +5,15 @@ import { stripe } from "@/lib/stripe";
 
 // Creates a Stripe customer (if needed) and a SetupIntent so the bidder can save a card.
 export async function POST() {
+  try {
+    return await handle();
+  } catch (e) {
+    console.error("setup-intent failed", e);
+    return NextResponse.json({ error: `Stripe error: ${(e as Error).message}` }, { status: 500 });
+  }
+}
+
+async function handle() {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });

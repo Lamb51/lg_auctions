@@ -32,7 +32,9 @@ function Form({ onDone }: { onDone: (s: string) => void }) {
 
   return (
     <form onSubmit={save}>
-      <PaymentElement />
+      <PaymentElement
+        onLoadError={(e) => setErr(`The card form couldn't load: ${e.error?.message || "check the Stripe publishable key"}`)}
+      />
       <div style={{ marginTop: 12 }}><button disabled={busy || !stripe}>{busy ? "Saving…" : "Save card"}</button></div>
       {err && <div className="notice err">{err}</div>}
     </form>
@@ -43,13 +45,24 @@ export default function CardSetup({ current }: { current: string | null }) {
   const [secret, setSecret] = useState<string | null>(null);
   const [card, setCard] = useState(current);
   const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
   async function start() {
-    setLoading(true);
-    const r = await fetch("/api/stripe/setup-intent", { method: "POST" });
-    const j = await r.json();
-    setLoading(false);
-    if (j.clientSecret) setSecret(j.clientSecret);
+    setLoading(true); setErr(null);
+    if (!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY) {
+      setLoading(false);
+      return setErr("The Stripe publishable key is missing from the site settings (NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY).");
+    }
+    try {
+      const r = await fetch("/api/stripe/setup-intent", { method: "POST" });
+      const j = await r.json().catch(() => ({}));
+      if (j.clientSecret) setSecret(j.clientSecret);
+      else setErr(j.error || `Couldn't start card setup (error ${r.status}).`);
+    } catch {
+      setErr("Couldn't reach the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (secret) {
@@ -65,6 +78,7 @@ export default function CardSetup({ current }: { current: string | null }) {
       <button className={card ? "secondary" : ""} onClick={start} disabled={loading}>
         {loading ? "Loading…" : card ? "Replace card" : "Add card"}
       </button>
+      {err && <div className="notice err">{err}</div>}
     </div>
   );
 }
