@@ -6,8 +6,11 @@ import { getUserAndProfile } from "@/lib/supabase/server";
 const SITE = process.env.NEXT_PUBLIC_SITE_NAME || "Auctions";
 
 export const metadata: Metadata = {
-  title: SITE,
-  description: "Timed online auctions — Chinese and American antiques, gold and silver.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lg-auctions.vercel.app"),
+  title: { default: `${SITE} — Chinese & American Antiques, Gold and Silver`, template: `%s | ${SITE}` },
+  description:
+    "Timed online auctions of Chinese antiques (porcelain, jade, Han pottery, Jun and Cizhou wares), American antiques, and gold and silver, from a private collection assembled in Hong Kong and China 1993–2001.",
+  openGraph: { siteName: SITE, type: "website" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

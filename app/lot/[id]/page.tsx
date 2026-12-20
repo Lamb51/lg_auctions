@@ -1,11 +1,25 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getUserAndProfile } from "@/lib/supabase/server";
+import type { Metadata } from "next";
+import { getUserAndProfile, supabaseServer } from "@/lib/supabase/server";
 import { CATEGORIES, type LotPublic } from "@/lib/format";
 import Gallery from "@/components/Gallery";
 import BidPanel from "@/components/BidPanel";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("lots_public").select("title, description, category, images, period").eq("id", id).maybeSingle();
+  if (!data) return { title: "Lot not found" };
+  const desc = `${data.period ? data.period + ". " : ""}${(data.description || "").slice(0, 150)}`;
+  return {
+    title: data.title,
+    description: desc || `${CATEGORIES[data.category]} at auction.`,
+    openGraph: { title: data.title, description: desc, images: data.images?.[0] ? [data.images[0]] : undefined },
+  };
+}
 
 export default async function LotPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
