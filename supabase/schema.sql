@@ -478,3 +478,18 @@ revoke execute on function public.protect_profile_columns() from public, anon, a
 revoke execute on function public.sync_lot_tick() from public, anon, authenticated;
 alter function public.bid_increment(numeric) set search_path = public;
 alter function public.soft_close_minutes() set search_path = public;
+
+-- ---------------------------------------------------------------------
+-- API privileges (new Supabase projects don't grant these by default).
+-- Row level security above still decides which rows each user can touch.
+-- ---------------------------------------------------------------------
+grant select, update                 on public.profiles  to authenticated;
+grant select, insert, update, delete on public.lots      to authenticated;
+grant select                         on public.max_bids  to authenticated;
+grant select                         on public.bids      to authenticated;
+grant select, update                 on public.orders    to authenticated;
+grant select                         on public.lot_ticks to anon, authenticated;
+grant usage, select on sequence public.lots_lot_number_seq to authenticated;
+grant all on all tables    in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+revoke truncate on all tables in schema public from anon, authenticated;
