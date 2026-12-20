@@ -359,6 +359,7 @@ begin
 end $$;
 
 revoke all on function public.close_ended_lots(numeric) from public, anon, authenticated;
+grant execute on function public.close_ended_lots(numeric) to service_role;
 
 -- ---------------------------------------------------------------------
 -- Row Level Security
