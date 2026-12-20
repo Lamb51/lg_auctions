@@ -1,21 +1,30 @@
 -- =====================================================================
--- Run AFTER the site is deployed. Makes Supabase call your site every
--- minute to close finished lots and charge the winners.
--- 1) Database -> Extensions: enable "pg_cron" and "pg_net"
--- 2) Replace the two values below, then run this in the SQL Editor.
+-- Closes finished lots and charges winners, every minute.
+-- The CRON_SECRET is read from Supabase Vault (secret name: cron_secret),
+-- so it never appears in SQL. Add it in Dashboard -> Vault with the SAME
+-- value as CRON_SECRET in Vercel.
 -- =====================================================================
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+do $$ begin
+  perform cron.unschedule('close-lots-every-minute');
+exception when others then null; end $$;
 
 select cron.schedule(
   'close-lots-every-minute',
   '* * * * *',
-  $$
+  $job$
   select net.http_post(
-    url     := 'https://YOUR-DOMAIN.com/api/cron/close-lots',
-    headers := jsonb_build_object('Authorization', 'Bearer YOUR_CRON_SECRET'),
+    url     := 'https://lg-auctions.vercel.app/api/cron/close-lots',
+    headers := jsonb_build_object(
+      'Authorization', 'Bearer ' || coalesce((select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret' limit 1), 'missing'),
+      'Content-Type', 'application/json'),
     body    := '{}'::jsonb
   );
-  $$
+  $job$
 );
 
--- To check it's running:   select * from cron.job_run_details order by start_time desc limit 10;
--- To stop it:              select cron.unschedule('close-lots-every-minute');
+-- Check it:  select status, return_message, start_time from cron.job_run_details order by start_time desc limit 5;
+-- Responses: select status_code, content from net._http_response order by created desc limit 5;
+-- Stop it:   select cron.unschedule('close-lots-every-minute');
