@@ -40,6 +40,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <h1 style={{ margin: 0, fontFamily: "Georgia, serif" }}>Admin</h1>
         <div className="row">
           <Link className="btn secondary" href="/admin/orders">Orders {toShip ? `(${toShip} to ship)` : ""}{unpaid ? ` · ${unpaid} unpaid` : ""}</Link>
+          <Link className="btn secondary" href="/admin/reports">Reports</Link>
           <Link className="btn secondary" href="/admin/schedule">Schedule a sale</Link>
           <Link className="btn" href="/admin/lots/new">+ New lot</Link>
         </div>

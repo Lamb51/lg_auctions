@@ -2,6 +2,7 @@ import "./globals.css";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getUserAndProfile } from "@/lib/supabase/server";
+import { Analytics } from "@vercel/analytics/next";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_NAME || "Auctions";
 
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             © {new Date().getFullYear()} {SITE}. All bids are binding. A buyer&apos;s premium applies. See <Link href="/terms">auction terms</Link>.
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
