@@ -81,7 +81,6 @@ export default function BidPanel({
           <div className="big" style={{ fontFamily: "Georgia, serif" }}>{money(lot.current_price ?? lot.starting_price)}</div>
           <div className="small">
             {lot.bid_count} bid{lot.bid_count === 1 ? "" : "s"}
-            {lot.has_reserve && (lot.reserve_met ? " · Reserve met" : " · Reserve not yet met")}
           </div>
         </div>
         <div style={{ textAlign: "right" }}>
