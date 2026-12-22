@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://lg-auctions.vercel.app"),
   title: { default: `${SITE} — Chinese & American Antiques, Gold and Silver`, template: `%s | ${SITE}` },
   description:
-    "Timed online auctions of Chinese antiques (porcelain, jade, Han pottery, Jun and Cizhou wares), American antiques, and gold and silver, from a private collection assembled in Hong Kong and China 1993–2001.",
+    "A collector's downsizing: Chinese and American antiques, jade, porcelain, gold and silver from a private collection assembled in Hong Kong and China 1993–2001, offered in continuing timed online auctions until all is sold. Low starting bids.",
   openGraph: { siteName: SITE, type: "website" },
 };
 

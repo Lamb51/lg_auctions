@@ -29,6 +29,17 @@ export default async function Home({
 
   return (
     <>
+      {view !== "past" && !cat && !q && (
+        <section className="panel" style={{ marginBottom: 20 }}>
+          <h2 style={{ marginTop: 0, fontFamily: "Georgia, serif" }}>A Collector&apos;s Downsizing</h2>
+          <p style={{ margin: 0 }}>
+            Chinese and American antiques, jade, porcelain, gold and silver from a private collection assembled in
+            Hong Kong and China between 1993 and 2001 by an American building designer and Columbia University GSAPP
+            alum. The collection is being offered in a continuing series of timed online auctions until all of it is
+            sold. Low starting bids; every piece described honestly, condition included.
+          </p>
+        </section>
+      )}
       <h1 style={{ marginTop: 0 }}>{view === "past" ? "Past results" : "Current auctions"}</h1>
       <div className="filters ui">
         <Link className={`chip ${!cat ? "active" : ""}`} href={link({ cat: undefined })}>All</Link>
